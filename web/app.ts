@@ -102,10 +102,27 @@ const doorX = (s: Stage, d: Door) => s.box.x + (s.box.w * (s.doors.indexOf(d) + 
 const roof = (s: Stage) => ({ x: cx(s), y: s.box.y + (s.look === "soundstage" ? 22 : 4) });
 
 /** A point of the scene in pixels inside the view. */
+/**
+ * How the 1200 x 640 scene sits in the view: its scale, and where its corner lands. Worked out from layout
+ * sizes, not from screen positions, so it is the same when the game is drawn sideways on an upright phone.
+ */
+function fit() {
+  const view = $("#view");
+  const scale = Math.min(view.clientWidth / W, view.clientHeight / 640);
+  return { scale, left: (view.clientWidth - W * scale) / 2, top: (view.clientHeight - 640 * scale) / 2, width: view.clientWidth };
+}
+
 function toView(x: number, y: number) {
-  const p = new DOMPoint(x, y).matrixTransform($<SVGSVGElement>("#map").getScreenCTM()!);
-  const view = $("#view").getBoundingClientRect();
-  return { x: p.x - view.left, y: p.y - view.top };
+  const f = fit();
+  return { x: f.left + x * f.scale, y: f.top + y * f.scale };
+}
+
+/** A phone held upright gets the game turned a quarter, so the wide lot fills the screen (see html.turned in style.css). */
+const upright = matchMedia("(orientation: portrait) and (max-width: 600px)");
+const isPhone = () => matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+const turned = () => document.documentElement.classList.contains("turned");
+function turn() {
+  document.documentElement.classList.toggle("turned", upright.matches && isPhone());
 }
 
 // ---- sound: small synthesised effects, no audio files ----
@@ -932,9 +949,8 @@ async function walk(a: Actor, x: number, y: number, speed = 0.24) {
 const stageEl = (id: string) => document.querySelector(`[data-stage="${id}"]`);
 /** Scene x of the window's left and right edges, so people walk in from off screen whatever the window shape. */
 const edges = () => {
-  const ctm = $<SVGSVGElement>("#map").getScreenCTM()!.inverse();
-  const view = $("#view").getBoundingClientRect();
-  return { left: new DOMPoint(view.left, 0).matrixTransform(ctm).x - 50, right: new DOMPoint(view.right, 0).matrixTransform(ctm).x + 50 };
+  const f = fit();
+  return { left: -f.left / f.scale - 50, right: (f.width - f.left) / f.scale + 50 };
 };
 
 /**
@@ -1399,7 +1415,7 @@ document.addEventListener("fullscreenchange", draw);
 
 // the scene shifts a little with the pointer, the far sky less than the lot
 $("#game").addEventListener("pointermove", (e) => {
-  if (reducedMotion() || state.rolling) return;
+  if (reducedMotion() || state.rolling || turned()) return;
   const nx = (e as PointerEvent).clientX / innerWidth - 0.5;
   const ny = (e as PointerEvent).clientY / innerHeight - 0.5;
   $<SVGGElement>("#bg").style.transform = `translate(${(-nx * 8).toFixed(1)}px, ${(-ny * 4).toFixed(1)}px)`;
@@ -1407,9 +1423,11 @@ $("#game").addEventListener("pointermove", (e) => {
 });
 
 addEventListener("resize", () => {
+  turn();
   if (state.selected) drawMenu();
   fitCard();
 });
+turn();
 
 drawBackdrop();
 drawSceneList();
