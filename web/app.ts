@@ -665,7 +665,9 @@ function drawMenu() {
   const at = fits ? above : toView(found.x, GROUND + 16);
   const half = menu.offsetWidth / 2 + 8;
   menu.style.left = `${Math.min(Math.max(at.x, half), $("#view").clientWidth - half)}px`;
-  menu.style.top = `${at.y}px`;
+  // below, a long menu is pulled up until it ends inside the window, even if that covers the thing it belongs to
+  const lowest = $("#view").clientHeight - menu.offsetHeight - 8;
+  menu.style.top = `${fits ? at.y : Math.max(8, Math.min(at.y, lowest))}px`;
   menu.style.transform = fits ? "" : "translate(-50%, 0)";
 }
 
@@ -711,6 +713,14 @@ function changes(): string {
   return [...sheet, ...set].join("\n");
 }
 
+/** A result card taller than the window scrolls inside itself; one that fits is left alone. */
+function fitCard() {
+  const card = document.querySelector<HTMLElement>("#result .card");
+  if (!card) return;
+  card.classList.remove("tall");
+  card.classList.toggle("tall", card.scrollHeight > card.clientHeight + 1);
+}
+
 function drawResult() {
   const box = $<HTMLElement>("#result");
   const v = state.verdict;
@@ -737,6 +747,7 @@ function drawResult() {
         <button data-act="sheet">See what really changed</button>
       </div>
     </div>`;
+    fitCard();
     return;
   }
   const name = (id: string) => state.lot.stages.find((s) => s.id === id)?.name ?? id;
@@ -773,6 +784,7 @@ function drawResult() {
     ${why.map((p) => `<p>${esc(p)}</p>`).join("")}
     <div class="buttons"><button class="go" data-act="close">Try again</button><button data-act="sheet">Read the call sheet</button></div>
   </div>`;
+  fitCard();
 }
 
 function drawSheet() {
@@ -1396,6 +1408,7 @@ $("#game").addEventListener("pointermove", (e) => {
 
 addEventListener("resize", () => {
   if (state.selected) drawMenu();
+  fitCard();
 });
 
 drawBackdrop();

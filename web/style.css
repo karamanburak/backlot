@@ -772,6 +772,10 @@ button:focus-visible {
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
   animation: rise 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
   z-index: 4;
+  /* a menu longer than the window scrolls inside itself */
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @keyframes rise {
@@ -902,8 +906,10 @@ button:focus-visible {
 .result {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
   background: rgba(8, 9, 22, 0.55);
   z-index: 6;
   animation: fade 0.25s ease;
@@ -914,14 +920,32 @@ button:focus-visible {
 }
 
 .card {
-  width: min(480px, 90%);
+  --pad-x: 26px;
+  --pad-b: 22px;
+  width: min(480px, 100%);
+  max-height: 100%;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 26px 26px 22px;
+  padding: 26px var(--pad-x) var(--pad-b);
   text-align: center;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
   animation: card 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* A card taller than the window scrolls inside itself and keeps its buttons in view. Set by fitCard(), so a
+   card that fits keeps its stamp free to swing past the edge. */
+.card.tall {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card.tall .buttons {
+  position: sticky;
+  bottom: calc(-1 * var(--pad-b));
+  margin: 12px calc(-1 * var(--pad-x)) calc(-1 * var(--pad-b));
+  padding: 12px var(--pad-x) var(--pad-b);
+  background: linear-gradient(rgba(21, 24, 51, 0), var(--panel) 12px);
 }
 
 @keyframes card {
@@ -1332,7 +1356,25 @@ pre .ln.fresh {
   color: var(--muted);
 }
 
-@media (max-width: 760px) {
+.turn {
+  display: none;
+}
+
+/* ---- small windows ---- */
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) {
+  .icon {
+    padding: 10px 13px;
+  }
+
+  .close {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* The call sheet takes the whole window when there is no room for it beside the lot. */
+@media (max-width: 760px), (max-height: 540px) {
   :root {
     --sheet-w: 100vw;
   }
@@ -1341,14 +1383,223 @@ pre .ln.fresh {
     right: 0;
   }
 
-  .scene-name,
+  .clipboard {
+    border-left: 0;
+  }
+
   .chip {
     display: none;
   }
+}
+
+/* Narrow: a phone held upright. The lot is wide, so it is small here. */
+@media (max-width: 760px) {
+  .scene-name,
+  .logo {
+    display: none;
+  }
+
+  .top-left {
+    top: 58px;
+    left: 12px;
+  }
+
+  .top-right {
+    right: 12px;
+    gap: 6px;
+  }
+
+  .goals {
+    max-width: calc(100vw - 24px);
+    width: auto;
+  }
 
   .director {
-    width: calc(100% - 44px);
-    bottom: 96px;
+    left: 12px;
+    width: calc(100% - 24px);
+    bottom: max(14px, 9vh);
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+  }
+
+  .director svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .director p {
+    font-size: 14px;
+    min-height: 0;
+  }
+
+  .scenes button {
+    min-width: 0;
+    flex: 1 1 42%;
+  }
+
+  .scenes {
+    max-width: calc(100vw - 28px);
+  }
+
+  .card {
+    --pad-x: 18px;
+    --pad-b: 16px;
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .turn {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--amber);
+  }
+}
+
+/* Short: a phone held sideways. Everything on top of the lot shrinks, and menus rise from the bottom edge. */
+@media (max-height: 540px) {
+  .title {
+    gap: 4px;
+    padding: 8px 0;
+    overflow-y: auto;
+    place-content: safe center;
+  }
+
+  .presents {
+    font-size: 11px;
+  }
+
+  .title h1 {
+    font-size: clamp(36px, min(15vw, 20vh), 190px);
+  }
+
+  .play {
+    margin-top: 8px;
+    padding: 13px 44px;
+    font-size: 18px;
+  }
+
+  .scenes {
+    margin-top: 10px;
+    gap: 6px;
+    max-width: min(760px, calc(100vw - 20px));
+  }
+
+  .scenes button {
+    min-width: 0;
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+
+  .title .small {
+    display: none;
+  }
+
+  .top-left {
+    top: 8px;
+    left: 10px;
+    gap: 6px;
+  }
+
+  .top-right {
+    top: 6px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .logo {
+    font-size: 17px;
+  }
+
+  .scene-name {
+    font-size: 12px;
+  }
+
+  .goals {
+    padding: 5px 9px;
+    gap: 1px;
+    font-size: 12px;
+  }
+
+  .director {
+    left: 8px;
+    bottom: 6px;
+    width: min(600px, 64%);
+    grid-template-columns: 34px 1fr;
+    gap: 9px;
+    padding: 6px 12px 6px 7px;
+    border-radius: 12px;
+  }
+
+  .director svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .director b {
+    display: none;
+  }
+
+  .director p {
+    margin: 0;
+    min-height: 0;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  /* inline left, top and transform come from drawMenu(); here the menu is a strip along the bottom instead */
+  .door-menu {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 6px;
+    transform: translateX(-50%) !important;
+    width: min(760px, calc(100% - 16px));
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    animation: none;
+  }
+
+  .door-menu h3,
+  .door-menu p {
+    grid-column: 1 / -1;
+  }
+
+  .result {
+    padding: 8px;
+  }
+
+  .card {
+    --pad-x: 18px;
+    --pad-b: 12px;
+    width: min(680px, 100%);
+    padding-top: 14px;
+  }
+
+  .stamp {
+    font-size: 24px;
+    padding: 5px 12px;
+    border-width: 3px;
+  }
+
+  .stars {
+    font-size: 24px;
+    margin: 6px 0 0;
+  }
+
+  .checks {
+    margin: 8px 0 6px;
+    font-size: 14px;
+  }
+
+  .card p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+
+  .clipboard {
+    padding-top: 44px;
   }
 }
 
