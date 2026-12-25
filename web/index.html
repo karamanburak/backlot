@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Backlot</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="game" class="game">
+      <div id="view" class="view">
+        <svg id="map" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The studio lot at night, seen from the street">
+          <g id="bg"></g>
+          <g id="set">
+            <g id="world"></g>
+            <g id="actors"></g>
+            <g id="front"></g>
+          </g>
+        </svg>
+        <div class="grain"></div>
+        <div class="vignette"></div>
+        <div id="flash" class="flash"></div>
+        <div class="bar top"></div>
+        <div class="bar bottom"></div>
+        <div class="finder"><i></i><i></i><i></i><i></i></div>
+        <div id="rec" class="rec"><b></b>REC <span id="rec-info"></span></div>
+
+        <div class="hud top-left">
+          <div>
+            <span class="logo">BACK<span>LOT</span></span>
+            <span class="scene-name">Scene <span id="level-number"></span> · <b id="level-title"></b></span>
+          </div>
+          <ul id="goals" class="goals" aria-label="Goals"></ul>
+        </div>
+        <div class="hud top-right">
+          <span class="chip">Moves <b id="moves">0</b> / par <span id="par"></span></span>
+          <button id="sound" class="icon" aria-pressed="true">Sound on</button>
+          <button id="fullscreen" class="icon">Fullscreen</button>
+          <button id="reset" class="icon">Restart</button>
+          <button id="home" class="icon">Scenes</button>
+        </div>
+
+        <div id="director" class="hud director">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="31" fill="#1d2145" stroke="#ffc857" stroke-width="2" />
+            <circle cx="30" cy="36" r="14" fill="#f1d3b3" />
+            <path d="M14 30Q30 8 46 30Z" fill="#b3323a" />
+            <rect x="12" y="28" width="40" height="5" rx="2" fill="#8a2630" />
+            <circle cx="26" cy="37" r="1.8" fill="#1a1630" />
+            <circle cx="35" cy="37" r="1.8" fill="#1a1630" />
+            <path d="M40 44L58 36V54Z" fill="#ffc857" />
+          </svg>
+          <div>
+            <b>DIRECTOR</b>
+            <p id="line"></p>
+          </div>
+        </div>
+
+        <div id="door-menu" class="door-menu" hidden></div>
+        <div id="confetti" class="confetti"></div>
+        <div id="scene-card" class="scene-card" hidden><span></span><b></b></div>
+        <div id="clapper" class="clapper" hidden>
+          <div class="clap-arm"></div>
+          <div class="clap-body">
+            <b>BACKLOT</b>
+            <span>SCENE <i id="clap-level"></i></span>
+            <span>TAKE <i id="clap-take"></i></span>
+          </div>
+        </div>
+        <div id="result" class="result" hidden></div>
+      </div>
+
+      <aside id="sheet" class="clipboard" aria-label="Call sheet">
+        <div class="clip"></div>
+        <button id="close-sheet" class="close" aria-label="Put the call sheet back">×</button>
+        <h2>Call sheet</h2>
+        <p class="file">docker-compose.yml</p>
+        <p class="sheet-note">
+          The whole lot is written in this file. Change a door and watch its line change. The judge is a real security
+          scanner, exposure, reading these lines.
+        </p>
+        <pre id="sheet-text"></pre>
+        <div id="sheet-server"></div>
+        <div id="sheet-findings"></div>
+      </aside>
+
+      <div id="title" class="title">
+        <p class="presents">A puzzle about doors left open</p>
+        <h1>BACK<span>LOT</span></h1>
+        <button id="play" class="play">Play</button>
+        <div id="scenes" class="scenes" aria-label="Scenes"></div>
+        <p class="small">Best with sound</p>
+      </div>
+    </div>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>
