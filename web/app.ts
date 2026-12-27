@@ -129,6 +129,18 @@ function turn() {
 
 let audio: AudioContext | null = null;
 
+// Phones only let a page make sound after a tap, and they pause the context again when the tab goes to the
+// background. Without this the first effect, which is fired from a timer, creates a context that never starts.
+function wake() {
+  if (state.muted) return;
+  audio ??= new AudioContext();
+  if (audio.state !== "running") void audio.resume().catch(() => {});
+}
+for (const type of ["pointerup", "touchend", "click", "keydown"]) document.addEventListener(type, wake, true);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && audio && !state.muted && audio.state !== "running") void audio.resume().catch(() => {});
+});
+
 function tone(freq: number, dur: number, o: { type?: OscillatorType; vol?: number; at?: number; slide?: number } = {}) {
   if (state.muted) return;
   audio ??= new AudioContext();
